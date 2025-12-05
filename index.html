@@ -64,21 +64,23 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+    /* ▼▼ ここから左右の設定 ▼▼ */
     .outer {
-      align-self: flex-start;
+      align-self: flex-end; /* 自分（右） */
     }
     .outer .msg {
+      background: #4f46e5;
+      color: #f9fafb;
+    }
+    .inner {
+      align-self: flex-start; /* もう1人の自分（左） */
+    }
+    .inner .msg {
       background: #020617;
       border: 1px solid #4b5563;
       color: #e5e7eb;
     }
-    .inner {
-      align-self: flex-end;
-    }
-    .inner .msg {
-      background: #4f46e5;
-      color: #f9fafb;
-    }
+    /* ▲▲ ここまで左右の設定 ▲▲ */
     .meta {
       font-size: 10px;
       opacity: 0.7;
@@ -108,7 +110,7 @@
     }
     textarea {
       width: 100%;
-      font-size: 14px;
+      font-size: 16px;
       padding: 6px 8px;
       border-radius: 10px;
       border: 1px solid #4b5563;
@@ -212,7 +214,8 @@
         row.appendChild(wrap);
 
         const meta = document.createElement("div");
-        meta.className = "meta " + (msg.speaker === "outer" ? "left" : "right");
+        // ★ここで左右のメタ位置を、自分=右／もう1人=左 にする
+        meta.className = "meta " + (msg.speaker === "outer" ? "right" : "left");
         meta.textContent =
           (msg.speaker === "outer" ? "自分" : "もう1人の自分") +
           "・" +
