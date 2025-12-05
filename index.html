@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>内なる自分チャット</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #0b1120;
+      color: #e5e7eb;
+    }
+    header {
+      padding: 10px 12px;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header span {
+      font-weight: 600;
+    }
+    header button {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: transparent;
+      color: #e5e7eb;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 6px;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000000 100%);
+    }
+    .row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 6px;
+    }
+    .msg-wrapper {
+      display: flex;
+      width: 100%;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .outer {
+      align-self: flex-start;
+    }
+    .outer .msg {
+      background: #020617;
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+    }
+    .inner {
+      align-self: flex-end;
+    }
+    .inner .msg {
+      background: #4f46e5;
+      color: #f9fafb;
+    }
+    .meta {
+      font-size: 10px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+    .meta.left {
+      text-align: left;
+    }
+    .meta.right {
+      text-align: right;
+    }
+    #input-area {
+      border-top: 1px solid #1f2937;
+      padding: 6px 8px 8px;
+      background: #020617;
+    }
+    #speakers {
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    #speakers label {
+      margin-right: 12px;
+    }
+    #speakers input {
+      vertical-align: middle;
+    }
+    textarea {
+      width: 100%;
+      font-size: 14px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+    }
+    textarea::placeholder {
+      color: #6b7280;
+    }
+    #btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    button.send {
+      padding: 6px 16px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #4f46e5;
+      color: #f9fafb;
+    }
+    button.send:active {
+      transform: scale(0.97);
+    }
+    button.send:disabled {
+      opacity: 0.4;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>内なる自分チャット</span>
+    <button id="clear">全消去</button>
+  </header>
+
+  <div id="chat"></div>
+
+  <div id="input-area">
+    <div id="speakers">
+      <label>
+        <input type="radio" name="speaker" value="outer" checked />
+        自分
+      </label>
+      <label>
+        <input type="radio" name="speaker" value="inner" />
+        もう1人の自分
+      </label>
+    </div>
+    <textarea id="text" placeholder="考えていることを書いてみよう…"></textarea>
+    <div id="btn-row">
+      <button class="send" id="send" disabled>送信</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "inner_dialogue_chat_v2";
+    let messages = [];
+
+    function loadMessages() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        messages = JSON.parse(raw);
+      } catch (e) {
+        messages = [];
+      }
+    }
+
+    function saveMessages() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const h = String(d.getHours()).padStart(2, "0");
+      const m = String(d.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function render() {
+      const chat = document.getElementById("chat");
+      chat.innerHTML = "";
+      messages.forEach(msg => {
+        const row = document.createElement("div");
+        row.className = "row " + (msg.speaker === "outer" ? "outer" : "inner");
+
+        const wrap = document.createElement("div");
+        wrap.className = "msg-wrapper";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg";
+        bubble.textContent = msg.text;
+
+        wrap.appendChild(bubble);
+        row.appendChild(wrap);
+
+        const meta = document.createElement("div");
+        meta.className = "meta " + (msg.speaker === "outer" ? "left" : "right");
+        meta.textContent =
+          (msg.speaker === "outer" ? "自分" : "もう1人の自分") +
+          "・" +
+          formatTime(msg.ts);
+
+        row.appendChild(meta);
+        chat.appendChild(row);
+      });
+
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function getCurrentSpeaker() {
+      const radios = document.querySelectorAll("input[name='speaker']");
+      for (const r of radios) {
+        if (r.checked) return r.value;
+      }
+      return "outer";
+    }
+
+    function updateSendButton() {
+      const btn = document.getElementById("send");
+      const text = document.getElementById("text").value.trim();
+      btn.disabled = !text;
+    }
+
+    function send() {
+      const textarea = document.getElementById("text");
+      const text = textarea.value.trim();
+      if (!text) return;
+
+      const msg = {
+        id: Date.now(),
+        speaker: getCurrentSpeaker(), // "outer" or "inner"
+        text,
+        ts: Date.now()
+      };
+      messages.push(msg);
+      saveMessages();
+      render();
+      textarea.value = "";
+      updateSendButton();
+      textarea.focus();
+    }
+
+    document.getElementById("send").addEventListener("click", send);
+    document.getElementById("text").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+    document.getElementById("text").addEventListener("input", updateSendButton);
+
+    document.getElementById("clear").addEventListener("click", () => {
+      if (confirm("すべての対話を削除しますか？")) {
+        messages = [];
+        saveMessages();
+        render();
+      }
+    });
+
+    // 初期化
+    loadMessages();
+    render();
+    updateSendButton();
+  </script>
+</body>
+</html>
